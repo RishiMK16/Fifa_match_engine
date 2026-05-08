@@ -1,0 +1,49 @@
+Group,Team,First match against,Second match against,Third match against
+A,Czech Republic,Mexico,South Africa,South Korea
+A,Mexico,South Africa,South Korea,Czech Republic
+A,South Africa,Mexico,South Korea,Czech Republic
+A,South Korea,Mexico,South Africa,Czech Republic
+B,Bosnia and Herzegovina,Canada,Switzerland,Qatar
+B,Canada,Bosnia and Herzegovina,Switzerland,Qatar
+B,Qatar,Canada,Bosnia and Herzegovina,Switzerland
+B,Switzerland,Canada,Bosnia and Herzegovina,Qatar
+C,Brazil,Morocco,Scotland,Haiti
+C,Haiti,Brazil,Morocco,Scotland
+C,Morocco,Brazil,Scotland,Haiti
+C,Scotland,Brazil,Morocco,Haiti
+D,Australia,United States,Paraguay,Turkey
+D,Paraguay,United States,Australia,Turkey
+D,Turkey,United States,Paraguay,Australia
+D,United States,Paraguay,Australia,Turkey
+E,Curaçao,Germany,Ecuador,Ivory Coast
+E,Ecuador,Germany,Ivory Coast,Curaçao
+E,Germany,Ecuador,Ivory Coast,Curaçao
+E,Ivory Coast,Germany,Ecuador,Curaçao
+F,Japan,Netherlands,Tunisia,Sweden
+F,Netherlands,Japan,Tunisia,Sweden
+F,Sweden,Netherlands,Japan,Tunisia
+F,Tunisia,Netherlands,Japan,Sweden
+G,Belgium,Iran,Egypt,New Zealand
+G,Egypt,Belgium,Iran,New Zealand
+G,Iran,Belgium,Egypt,New Zealand
+G,New Zealand,Belgium,Iran,Egypt
+H,Cape Verde,Spain,Saudi Arabia,Uruguay
+H,Saudi Arabia,Spain,Cape Verde,Uruguay
+H,Spain,Cape Verde,Saudi Arabia,Uruguay
+H,Uruguay,Spain,Cape Verde,Saudi Arabia
+I,France,Senegal,Iraq,Norway
+I,Iraq,France,Senegal,Norway
+I,Norway,France,Senegal,Iraq
+I,Senegal,France,Iraq,Norway
+J,Algeria,Argentina,Austria,Jordan
+J,Argentina,Algeria,Austria,Jordan
+J,Austria,Argentina,Algeria,Jordan
+J,Jordan,Argentina,Algeria,Austria
+K,Colombia,Portugal,Uzbekistan,Congo DR
+K,Congo DR,Portugal,Colombia,Uzbekistan
+K,Portugal,Colombia,Uzbekistan,Congo DR
+K,Uzbekistan,Portugal,Colombia,Congo DR
+L,Croatia,England,Panama,Ghana
+L,England,Croatia,Panama,Ghana
+L,Ghana,England,Croatia,Panama
+L,Panama,England,Croatia,Ghana
