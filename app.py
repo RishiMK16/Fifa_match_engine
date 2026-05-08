@@ -1,6 +1,7 @@
 """
 World Cup Match Analytics Pro - Main Streamlit Application
 Loads pre-trained models and displays an interactive prediction dashboard
+Navigation via top tabs (sidebar-independent)
 """
 
 import numpy as np
@@ -355,12 +356,59 @@ html, body, [class*="css"], .stApp {
 
 .stApp { background: var(--bg-base) !important; }
 
-/* Sidebar */
-[data-testid="stSidebar"] {
-    background: var(--bg-surface) !important;
-    border-right: 1px solid var(--border) !important;
+/* ── HIDE SIDEBAR COMPLETELY ── */
+[data-testid="stSidebar"],
+[data-testid="collapsedControl"],
+section[data-testid="stSidebar"] {
+    display: none !important;
+    width: 0 !important;
 }
-[data-testid="stSidebar"] * { color: var(--text-primary) !important; }
+
+/* Make main content use full width */
+.main .block-container {
+    max-width: 1200px !important;
+    padding-left: 2rem !important;
+    padding-right: 2rem !important;
+    padding-top: 1rem !important;
+}
+
+/* ── TOP NAV TABS ── */
+.stTabs [data-baseweb="tab-list"] {
+    background: var(--bg-surface) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 14px !important;
+    padding: 6px !important;
+    gap: 4px !important;
+    margin-bottom: 24px !important;
+}
+.stTabs [data-baseweb="tab"] {
+    background: transparent !important;
+    border: none !important;
+    border-radius: 10px !important;
+    color: var(--text-secondary) !important;
+    font-family: var(--font-display) !important;
+    font-size: 1rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.1em !important;
+    text-transform: uppercase !important;
+    padding: 10px 22px !important;
+    transition: all 0.2s ease !important;
+}
+.stTabs [aria-selected="true"] {
+    background: linear-gradient(135deg, var(--accent-green) 0%, #00C47A 100%) !important;
+    color: #030B0A !important;
+    box-shadow: 0 0 16px rgba(0,229,160,0.3) !important;
+}
+.stTabs [data-baseweb="tab"]:hover:not([aria-selected="true"]) {
+    background: rgba(0,229,160,0.08) !important;
+    color: var(--accent-green) !important;
+}
+.stTabs [data-baseweb="tab-highlight"] {
+    display: none !important;
+}
+.stTabs [data-baseweb="tab-border"] {
+    display: none !important;
+}
 
 /* Inputs */
 .stSelectbox > div > div,
@@ -440,8 +488,8 @@ html, body, [class*="css"], .stApp {
     background: linear-gradient(135deg, #060B14 0%, #0A1628 50%, #060B14 100%);
     border: 1px solid var(--border);
     border-radius: 20px;
-    padding: 40px 44px;
-    margin-bottom: 32px;
+    padding: 36px 44px;
+    margin-bottom: 24px;
     overflow: hidden;
 }
 .hero-wrap::before {
@@ -478,7 +526,7 @@ html, body, [class*="css"], .stApp {
 }
 .hero-title {
     font-family: var(--font-display);
-    font-size: 3.4rem;
+    font-size: 3rem;
     font-weight: 900;
     line-height: 1;
     letter-spacing: 0.01em;
@@ -568,13 +616,6 @@ html, body, [class*="css"], .stApp {
     margin: 16px 0;
     position: relative;
     overflow: hidden;
-}
-.prediction-result::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: inherit;
-    opacity: 0.12;
 }
 .prediction-outcome {
     font-family: var(--font-display);
@@ -699,36 +740,6 @@ html, body, [class*="css"], .stApp {
     border-bottom: 1px solid var(--border);
 }
 
-.sidebar-logo {
-    font-family: var(--font-display);
-    font-size: 1.3rem;
-    font-weight: 900;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--accent-green);
-    margin-bottom: 6px;
-}
-.sidebar-sub {
-    font-size: 0.72rem;
-    color: var(--text-muted);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    margin-bottom: 20px;
-}
-
-.nav-pill {
-    display: inline-block;
-    background: rgba(0,229,160,0.12);
-    border: 1px solid var(--accent-green);
-    border-radius: 20px;
-    padding: 3px 12px;
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    color: var(--accent-green);
-    margin-bottom: 16px;
-    letter-spacing: 0.05em;
-}
-
 .glossary-card {
     background: var(--bg-card);
     border: 1px solid var(--border-accent);
@@ -781,7 +792,7 @@ html, body, [class*="css"], .stApp {
 
 /* Hide Streamlit chrome */
 #MainMenu, footer, header { visibility: hidden; }
-.block-container { padding-top: 1.5rem !important; }
+.block-container { padding-top: 1rem !important; }
 </style>
 """
 
@@ -797,19 +808,23 @@ def plotly_theme():
 
 
 def main():
-    st.set_page_config(page_title='⚽ World Cup Analytics Pro', layout='wide', initial_sidebar_state='expanded')
+    st.set_page_config(
+        page_title='⚽ World Cup Analytics Pro',
+        layout='wide',
+        initial_sidebar_state='collapsed'   # collapse sidebar on load
+    )
     st.markdown(GLOBAL_CSS, unsafe_allow_html=True)
 
-    # Hero
+    # ── Hero ──────────────────────────────────────────────
     st.markdown("""
     <div class="hero-wrap">
         <div class="hero-eyebrow"><span class="live-dot"></span>FIFA World Cup 2026 · AI Analytics</div>
-        <h1 class="hero-title">World Cup<br><span>Analytics</span> Hub</h1>
+        <h1 class="hero-title">World Cup <span>Analytics</span> Hub</h1>
         <p class="hero-sub">Machine learning predictions · Group stage simulation · Knockout bracket · Sports intelligence</p>
     </div>
     """, unsafe_allow_html=True)
 
-    # Load data
+    # ── Load data ─────────────────────────────────────────
     with st.spinner('Booting analytics engine…'):
         df = load_dataset()
         models = load_pretrained_models()
@@ -819,29 +834,18 @@ def main():
         st.error('❌ No trained models found. Run `train_model.py` first.')
         return
 
-    # Sidebar
-    with st.sidebar:
-        st.markdown('<div class="sidebar-logo">⚽ WC Analytics</div>', unsafe_allow_html=True)
-        st.markdown('<div class="sidebar-sub">FIFA 2026 · AI Predictions</div>', unsafe_allow_html=True)
-        st.markdown('---')
-        tab_selection = st.radio('Navigate', ['Dashboard', 'Predictions', 'Simulation', 'Analytics Dictionary'], index=0, label_visibility='collapsed')
-        st.markdown('---')
-        st.markdown('<div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.15em;color:var(--text-muted);margin-bottom:10px;">Display Options</div>', unsafe_allow_html=True)
-        show_preview = st.checkbox('Dataset preview', value=True)
-        show_models = st.checkbox('Model comparison', value=True)
-        show_advanced = st.checkbox('Advanced stats', value=False)
-        st.markdown('---')
-        best_model_entry = max(models.items(), key=lambda x: x[1][1])
-        st.markdown(f"""
-        <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.12em;color:var(--text-muted);margin-bottom:6px;">Top Model</div>
-        <div style="font-family:var(--font-display);font-size:1rem;font-weight:800;color:var(--accent-green);">{best_model_entry[0]}</div>
-        <div style="font-family:var(--font-mono);font-size:0.8rem;color:var(--text-secondary);">{best_model_entry[1][1]:.1%} accuracy</div>
-        """, unsafe_allow_html=True)
+    # ── TOP-LEVEL TABS (always visible, no sidebar needed) ──
+    tab_dashboard, tab_predictions, tab_simulation, tab_glossary = st.tabs([
+        '📊  Dashboard',
+        '🔮  Predictions',
+        '🌍  Simulation',
+        '📚  Analytics Dictionary',
+    ])
 
-    # ── DASHBOARD ──────────────────────────────────────────
-    if tab_selection == 'Dashboard':
-        st.markdown('<div class="nav-pill">Overview · Dashboard</div>', unsafe_allow_html=True)
-
+    # ══════════════════════════════════════════════════════
+    # DASHBOARD TAB
+    # ══════════════════════════════════════════════════════
+    with tab_dashboard:
         c1, c2, c3, c4 = st.columns(4)
         best_model = max(models.items(), key=lambda x: x[1][1])
 
@@ -897,28 +901,27 @@ def main():
                                yaxis=dict(gridcolor='rgba(255,255,255,0)', tickfont=dict(color='#8A9BB5')))
             st.plotly_chart(fig2, use_container_width=True)
 
-        if show_models:
-            st.markdown("""<div class="section-header"><span class="section-icon">🤖</span>Model Performance</div>
-            <p class="section-sub">Accuracy comparison across trained classifiers</p>""", unsafe_allow_html=True)
-            metrics_df = pd.DataFrame([
-                {'Model': name, 'Accuracy': acc}
-                for name, (_, acc) in models.items()
-            ]).sort_values('Accuracy')
-            fig_m = go.Figure(go.Bar(
-                x=metrics_df['Accuracy'], y=metrics_df['Model'], orientation='h',
-                text=[f'{a:.1%}' for a in metrics_df['Accuracy']],
-                textposition='outside',
-                textfont=dict(color='#00E5A0', family='JetBrains Mono', size=11),
-                marker=dict(color='rgba(0,229,160,0.18)', line=dict(color='#00E5A0', width=1))
-            ))
-            fig_m.update_layout(**plotly_theme(), height=280, margin=dict(l=0, r=80, t=10, b=0),
-                                xaxis=dict(gridcolor='rgba(255,255,255,0.04)', tickformat='.0%', tickfont=dict(color='#8A9BB5'), range=[0, max(metrics_df['Accuracy']) * 1.15]),
-                                yaxis=dict(gridcolor='rgba(255,255,255,0)', tickfont=dict(color='#8A9BB5')))
-            st.plotly_chart(fig_m, use_container_width=True)
+        # Model performance chart
+        st.markdown("""<div class="section-header"><span class="section-icon">🤖</span>Model Performance</div>
+        <p class="section-sub">Accuracy comparison across trained classifiers</p>""", unsafe_allow_html=True)
+        metrics_df = pd.DataFrame([
+            {'Model': name, 'Accuracy': acc}
+            for name, (_, acc) in models.items()
+        ]).sort_values('Accuracy')
+        fig_m = go.Figure(go.Bar(
+            x=metrics_df['Accuracy'], y=metrics_df['Model'], orientation='h',
+            text=[f'{a:.1%}' for a in metrics_df['Accuracy']],
+            textposition='outside',
+            textfont=dict(color='#00E5A0', family='JetBrains Mono', size=11),
+            marker=dict(color='rgba(0,229,160,0.18)', line=dict(color='#00E5A0', width=1))
+        ))
+        fig_m.update_layout(**plotly_theme(), height=280, margin=dict(l=0, r=80, t=10, b=0),
+                            xaxis=dict(gridcolor='rgba(255,255,255,0.04)', tickformat='.0%', tickfont=dict(color='#8A9BB5'), range=[0, max(metrics_df['Accuracy']) * 1.15]),
+                            yaxis=dict(gridcolor='rgba(255,255,255,0)', tickfont=dict(color='#8A9BB5')))
+        st.plotly_chart(fig_m, use_container_width=True)
 
-        if show_advanced:
-            st.markdown("""<div class="section-header"><span class="section-icon">🔬</span>Feature Correlation</div>
-            <p class="section-sub">Heatmap of model input features</p>""", unsafe_allow_html=True)
+        # Advanced: feature correlation (collapsible)
+        with st.expander('🔬 Feature Correlation Heatmap'):
             corr = df[['neutral','home_goals_avg_5','away_goals_avg_5','home_goals_conceded_avg_5',
                        'away_goals_conceded_avg_5','home_form_5','away_form_5','rank_diff',
                        'tournament_weight','time_weight']].corr()
@@ -927,16 +930,16 @@ def main():
             fig_c.update_traces(textfont=dict(size=9, color='white'))
             st.plotly_chart(fig_c, use_container_width=True)
 
-        if show_preview:
-            with st.expander('📋 Dataset Sample'):
-                st.dataframe(
-                    df[['date','home_team','away_team','home_score','away_score','tournament','match_result']].head(20),
-                    use_container_width=True
-                )
+        with st.expander('📋 Dataset Sample'):
+            st.dataframe(
+                df[['date','home_team','away_team','home_score','away_score','tournament','match_result']].head(20),
+                use_container_width=True
+            )
 
-    # ── PREDICTIONS ────────────────────────────────────────
-    elif tab_selection == 'Predictions':
-        st.markdown('<div class="nav-pill">AI Engine · Predictions</div>', unsafe_allow_html=True)
+    # ══════════════════════════════════════════════════════
+    # PREDICTIONS TAB
+    # ══════════════════════════════════════════════════════
+    with tab_predictions:
         st.markdown("""<div class="section-header"><span class="section-icon">🔮</span>Match Prediction Engine</div>
         <p class="section-sub">Select two nations and a model to generate a data-driven outcome forecast.</p>""", unsafe_allow_html=True)
 
@@ -945,7 +948,7 @@ def main():
         with pred_col1:
             home_team = st.selectbox('🏠 Home / Team A', sorted(df['home_team'].unique()), key='home_select')
             away_team = st.selectbox('✈️ Away / Team B', sorted(df['away_team'].unique()), key='away_select')
-            model_name = st.selectbox('🤖 Prediction Model', list(models.keys()), index=0)
+            model_name = st.selectbox('🤖 Prediction Model', list(models.keys()), index=0, key='pred_model')
 
             if home_team != away_team:
                 st.markdown(f"""
@@ -956,7 +959,7 @@ def main():
                 </div>
                 """, unsafe_allow_html=True)
 
-                if st.button('⚡ Generate Prediction', use_container_width=True, type='primary'):
+                if st.button('⚡ Generate Prediction', use_container_width=True, type='primary', key='pred_btn'):
                     row = row_for_matchup(df, home_team, away_team)
                     if row is None:
                         st.error('❌ No historical data for this matchup.')
@@ -979,7 +982,6 @@ def main():
                             </div>
                             """, unsafe_allow_html=True)
 
-                            # Probability bars
                             bars = [
                                 ('Home Win', prob_summary['Home Win'], '#00E5A0'),
                                 ('Draw', prob_summary['Draw'], '#FFD700'),
@@ -1014,9 +1016,9 @@ def main():
         with pred_col2:
             if home_team != away_team:
                 st.markdown("""<div class="section-header" style="font-size:1.1rem;"><span class="section-icon">📈</span>Team Momentum</div>""", unsafe_allow_html=True)
-                for team, label in [(home_team, '🏠'), (away_team, '✈️')]:
+                for team, lbl in [(home_team, '🏠'), (away_team, '✈️')]:
                     stats = get_last_matches(df, team, df['date'].max(), n=5)
-                    with st.expander(f'{label} {team} — Last 5 Matches'):
+                    with st.expander(f'{lbl} {team} — Last 5 Matches'):
                         if not stats.empty:
                             st.dataframe(stats[['date','home_team','away_team','home_score','away_score']].head(10), use_container_width=True)
                         else:
@@ -1026,9 +1028,9 @@ def main():
         st.markdown("""<div class="section-header"><span class="section-icon">🏟️</span>Full Tournament Projection</div>
         <p class="section-sub">Simulate the complete bracket from group stage to the Final using your selected model.</p>""", unsafe_allow_html=True)
 
-        if st.button('🏆 Simulate Full Bracket', use_container_width=True, type='primary'):
-            model_nm = model_name if 'model_name' in dir() else list(models.keys())[0]
-            bracket = build_knockout_bracket(df, group_stage_data, models[model_nm][0])
+        if st.button('🏆 Simulate Full Bracket', use_container_width=True, type='primary', key='bracket_btn'):
+            _model_nm = model_name if 'model_name' in dir() else list(models.keys())[0]
+            bracket = build_knockout_bracket(df, group_stage_data, models[_model_nm][0])
             if bracket is None:
                 st.warning('At least 8 groups are required.')
             else:
@@ -1040,12 +1042,16 @@ def main():
                 """, unsafe_allow_html=True)
 
                 r16c, qfc, sfc, finc = st.columns(4)
-                for col, stage_label in [(r16c, 'Round of 16'), (qfc, 'Quarterfinals'), (sfc, 'Semifinals'), (finc, 'Final')]:
-                    data_map = {'Round of 16': bracket['round16'], 'Quarterfinals': bracket['quarterfinals'],
-                                'Semifinals': bracket['semifinals'], 'Final': bracket['final']}
+                data_map = {
+                    'Round of 16': (r16c, bracket['round16']),
+                    'Quarterfinals': (qfc, bracket['quarterfinals']),
+                    'Semifinals': (sfc, bracket['semifinals']),
+                    'Final': (finc, bracket['final']),
+                }
+                for stage_label, (col, matches) in data_map.items():
                     with col:
                         st.markdown(f'<div class="stage-label">{stage_label}</div>', unsafe_allow_html=True)
-                        for m in data_map[stage_label]:
+                        for m in matches:
                             st.markdown(f"""
                             <div class="bracket-match">
                                 <div class="bracket-teams">{m.get('Home','?')} vs {m.get('Away','?')}</div>
@@ -1060,9 +1066,10 @@ def main():
         winner_table = build_model_winner_table(df, group_stage_data, models)
         st.dataframe(winner_table, use_container_width=True)
 
-    # ── SIMULATION ──────────────────────────────────────────
-    elif tab_selection == 'Simulation':
-        st.markdown('<div class="nav-pill">Group Stage · Simulator</div>', unsafe_allow_html=True)
+    # ══════════════════════════════════════════════════════
+    # SIMULATION TAB
+    # ══════════════════════════════════════════════════════
+    with tab_simulation:
         st.markdown("""<div class="section-header"><span class="section-icon">🌍</span>2026 World Cup Group Stage</div>
         <p class="section-sub">Full group-stage simulation using the highest-accuracy model.</p>""", unsafe_allow_html=True)
 
@@ -1120,13 +1127,16 @@ def main():
                         </div>
                     </div>
                     """, unsafe_allow_html=True)
+        else:
+            st.info('No group stage data loaded.')
 
-    # ── GLOSSARY ───────────────────────────────────────────
-    elif tab_selection == 'Analytics Dictionary':
-        st.markdown('<div class="nav-pill">Reference · Glossary</div>', unsafe_allow_html=True)
+    # ══════════════════════════════════════════════════════
+    # ANALYTICS DICTIONARY TAB
+    # ══════════════════════════════════════════════════════
+    with tab_glossary:
         display_glossary_section()
 
-    # Footer
+    # ── Footer ────────────────────────────────────────────
     st.markdown('<div class="divider"></div>', unsafe_allow_html=True)
     st.markdown("""
     <div style="text-align:center;font-family:var(--font-mono);font-size:0.72rem;color:var(--text-muted);letter-spacing:0.1em;">
